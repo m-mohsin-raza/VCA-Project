@@ -94,7 +94,8 @@ Results per run: `results/logs/<name>/summary.json` (test accuracy, macro F1, ti
 
 ## Demo page
 
-Upload a tomato, potato or corn leaf photo and see both models' answers and heatmaps side by side.
+Three tabs: upload a tomato, potato or corn leaf photo and compare both models' answers and heatmaps;
+see each step inside the models on that photo; browse all results.
 Double-click `run_demo.bat`, or run:
 
 ```powershell
