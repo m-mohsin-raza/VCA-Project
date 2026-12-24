@@ -8,6 +8,7 @@ PlantVillage checkpoints in results/checkpoints/; falls back to the CPU without 
 import argparse
 import json
 import os
+import random
 import sys
 import time
 from pathlib import Path
@@ -34,6 +35,8 @@ def short(name):
 
 
 CLASSES = [short(c) for c in DATA["classes"]]
+TEST_LEAVES = ROOT / "demo/test_leaves"
+LEAF_NAMES = json.loads((TEST_LEAVES / "labels.json").read_text(encoding="utf-8"))  # file name -> correct answer
 RUNS = {"DeiT-Tiny": "pv_baseline_ft", "VCA-DeiT-Tiny": "pv_vca_ft"}
 UNSURE = 0.60  # below this top confidence the page says the model is unsure
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
@@ -141,6 +144,21 @@ def run_example(evt: gr.SelectData):
     return [img] + run(img, short(ex["true"]))
 
 
+def run_file(path):
+    """Upload button: open the chosen file, show it and analyse it."""
+    try:
+        img = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    except Exception:
+        raise gr.Error("This file could not be opened. Please choose a JPG or PNG photo.")
+    return [img] + run(img)
+
+
+def run_random():
+    name = random.choice(list(LEAF_NAMES))
+    img = Image.open(TEST_LEAVES / name).convert("RGB")
+    return [img] + run(img, LEAF_NAMES[name])
+
+
 def cost_table(size):
     """Patch-to-patch comparisons per head and layer: N x N against 4 x 49 x N."""
     n = (int(size) // 16) ** 2
@@ -171,8 +189,11 @@ def picture(label, **kw):
 def tab_try():
     with gr.Row():
         with gr.Column(scale=1):
-            image = gr.Image(type="pil", label="Leaf photo", sources=["upload", "clipboard"], height=300)
-            button = gr.Button("Analyse leaf", variant="primary")
+            image = gr.Image(type="pil", label="Leaf photo", sources=["upload"], height=300)
+            upload = gr.UploadButton("Upload a leaf photo", file_types=["image"], variant="primary")
+            shuffle = gr.Button("Random test leaf")
+            gr.Markdown(f"<small>No photo? {len(LEAF_NAMES)} test leaves are in `demo/test_leaves` inside the project "
+                        "folder. Each file name is the correct answer.</small>")
         with gr.Column(scale=1):
             gr.Markdown("**Or click an example** (test images the models never trained on)")
             gallery = gr.Gallery([str(ROOT / "demo/examples" / e["file"]) for e in DATA["examples"]],
@@ -193,7 +214,7 @@ def tab_try():
     gr.Markdown(f"**Limits:** the models know only {len(CLASSES)} classes and always pick one of them, even for "
                 "a photo that is not a leaf. They were trained on lab photos with plain backgrounds, so results "
                 "on field photos are less reliable. This is a student project, not farming advice.")
-    return image, button, gallery, outputs
+    return image, upload, shuffle, gallery, outputs
 
 
 def tab_steps():
@@ -261,13 +282,15 @@ def build():
                     "disease and show where they looked: one with standard attention (DeiT-Tiny), one with "
                     "Visual-Contrast Attention (VCA).")
         with gr.Tab("1. Try a leaf"):
-            image, button, gallery, outputs = tab_try()
+            image, upload, shuffle, gallery, outputs = tab_try()
         with gr.Tab("2. How it works", render_children=True):
             outputs += tab_steps()
         with gr.Tab("3. Our results"):
             tab_results()
-        button.click(run, image, outputs)
-        image.upload(run, image, outputs)
+        upload.upload(run_file, upload, [image] + outputs)
+        shuffle.click(run_random, None, [image] + outputs)
+        image.upload(run, image, outputs)  # drag and drop, or a click on the photo area
+        image.clear(lambda: [None] * len(outputs), None, outputs)
         gallery.select(run_example, None, [image] + outputs)
     return page
 
