@@ -261,6 +261,8 @@ def tables(summ):
         s = summ[run]
         if run in label:
             setting = dict(SETTINGS).get(label[run][0], "").replace("\n", ", ")
+        elif run.startswith("pv_leaf"):
+            setting = "PlantVillage, fine-tuned, split leaf by leaf"
         elif run.endswith("_s2"):
             setting = f"CIFAR-100, from scratch (seed {s.get('seed', 43)})"
         else:

@@ -15,11 +15,15 @@ Test top-1 accuracy:
 |---|---|---|---|
 | CIFAR-100, from scratch (mean of 2 seeds) | 53.4% | **62.8%** | +9.4 |
 | CIFAR-100, fine-tuned from ImageNet weights | **85.41%** | 79.34% | -6.1 |
-| PlantVillage, fine-tuned from ImageNet weights | **99.51%** | 98.82% | -0.7 |
+| PlantVillage, fine-tuned, split photo by photo | **99.51%** | 98.82% | -0.7 |
+| PlantVillage, fine-tuned, split leaf by leaf (stricter) | **98.61%** | 97.89% | -0.7 |
 
 - **From scratch, VCA wins clearly.** The lead is +10.4 points with seed 42 and +8.4 with seed 43.
 - **Fine-tuned, VCA loses.** The likely reason is that the ImageNet weights were trained for
   standard attention, and VCA's extra parameters start from random values.
+- **Why two PlantVillage splits?** The dataset has about 4 photos of each leaf. In our first split, 97% of the
+  test photos covered by the dataset's leaf map (1,959 of 2,011) show a leaf that is also in training, which makes
+  the test too easy. In the second split all photos of a leaf stay on one side. Quote the second one as the fair score.
 - **Ablation:** 49 contrast tokens (the paper's default) gives 79.34%, against 76.42% with 25 and 77.20% with 16.
 
 ![Test accuracy in each setting](results/figures/test_accuracy.png)
@@ -50,6 +54,11 @@ attention kernel is the fastest at every size tested.
 
 ### Limitations
 
+- VCA also adds a small 3x3 convolution. We tested VCA as a whole, so we cannot say how much of its from-scratch
+  lead comes from the contrast idea and how much from this convolution.
+- The leaf map does not cover every PlantVillage photo. For the others, the leaf split keeps blocks of
+  neighbouring file numbers together, which can still separate a few leaves at the block borders.
+- The PlantVillage figures and the demo use the models from the first (photo by photo) split.
 - Only the from-scratch comparison was repeated with a second seed; every other result is a single run.
 - Models were trained for 10 to 50 epochs on one laptop GPU, so the numbers are not comparable with the paper's ImageNet results.
 
@@ -85,6 +94,7 @@ Each run resumes automatically from its last checkpoint if interrupted. Add `--s
 | 4b | `...train.py --config configs\baseline_scratch_s2.yaml` / `vca_scratch_s2.yaml` | From scratch, second seed | same as 3 and 4 |
 | 5 | `...train.py --config configs\vca_ft_t25.yaml` / `vca_ft_t16.yaml` | Ablation: contrast tokens | ~40 min each |
 | 6 | `.\.venv\Scripts\python.exe scripts\prepare_plantvillage.py` (once), then `...train.py --config configs\pv_baseline_ft.yaml` and `pv_vca_ft.yaml` | PlantVillage extension (17 classes) | ~5 min + ~25 min |
+| 6b | `git -C data/plantvillage_repo show HEAD:leaf-map.json > data/leaf-map.json` (in Git Bash), `scripts\check_leaf_overlap.py`, `scripts\make_leaf_split.py`, then `...train.py --config configs\pv_leaf_baseline_ft.yaml` and `pv_leaf_vca_ft.yaml` | PlantVillage, split leaf by leaf | ~15 min |
 | 7 | `.\.venv\Scripts\python.exe scripts\benchmark.py` (GPU must be idle) | Speed / memory / FLOPs vs resolution | ~10 min |
 | 8 | `.\.venv\Scripts\python.exe scripts\gradcam.py --runs baseline_ft vca_ft` | Grad-CAM figure (also works for the `scratch` and `pv_` pairs) | ~1 min |
 | 9 | `.\.venv\Scripts\python.exe scripts\make_figures.py` (CPU, safe during training) | Result graphs + `results/results_table.md` | ~10 s |

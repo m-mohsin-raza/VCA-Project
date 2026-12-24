@@ -42,7 +42,8 @@ def load_data(cfg, device):
         classes = torchvision.datasets.CIFAR100(ROOT / "data", train=False, download=False).classes
         return load_cifar100(ROOT / "data", val_size=cfg["data"]["val_size"], device=device), classes
     if name == "plantvillage":
-        return load_plantvillage(ROOT / "data/plantvillage_224.pt")
+        split = cfg["data"].get("split_file")
+        return load_plantvillage(ROOT / "data/plantvillage_224.pt", ROOT / split if split else None)
     raise ValueError(f"unknown dataset {name}")
 
 

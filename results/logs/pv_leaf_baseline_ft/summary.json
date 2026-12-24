@@ -1,0 +1,20 @@
+{
+  "name": "pv_leaf_baseline_ft",
+  "model": {
+    "type": "baseline",
+    "pretrained": true,
+    "drop_path": 0.1
+  },
+  "params_M": 5.528,
+  "best_epoch": 10,
+  "best_val_top1": 98.92,
+  "test_top1": 98.61,
+  "test_top5": 100.0,
+  "test_macro_precision": 98.82,
+  "test_macro_recall": 98.58,
+  "test_macro_f1": 98.69,
+  "mean_epoch_min": 0.32,
+  "peak_train_mem_gb": 2.25,
+  "epochs": 10,
+  "smoke": false
+}

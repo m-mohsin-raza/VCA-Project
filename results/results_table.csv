@@ -6,6 +6,8 @@ vca_scratch,VCA-DeiT-Tiny,"CIFAR-100, from scratch",5.8,63.3,87.96,62.84,62.32,5
 pv_baseline_ft,DeiT-Tiny,"PlantVillage, fine-tuned",5.528,99.51,100.0,99.3,99.5,10,0.62,2.25
 pv_vca_ft,VCA-DeiT-Tiny,"PlantVillage, fine-tuned",5.784,98.82,100.0,98.33,98.89,10,0.85,4.2
 baseline_scratch_s2,DeiT-Tiny,"CIFAR-100, from scratch (seed 43)",5.544,53.88,82.52,53.03,51.76,50,1.69,2.41
+pv_leaf_baseline_ft,DeiT-Tiny,"PlantVillage, fine-tuned, split leaf by leaf",5.528,98.61,100.0,98.69,98.92,10,0.32,2.25
+pv_leaf_vca_ft,VCA-DeiT-Tiny,"PlantVillage, fine-tuned, split leaf by leaf",5.784,97.89,99.97,97.81,98.37,10,0.64,4.2
 vca_ft_t16,VCA-DeiT-Tiny,"CIFAR-100, fine-tuned (ablation, n=16)",5.648,77.2,95.09,77.09,76.2,20,1.8,3.55
 vca_ft_t25,VCA-DeiT-Tiny,"CIFAR-100, fine-tuned (ablation, n=25)",5.69,76.42,95.26,76.33,75.64,20,2.25,3.79
 vca_scratch_s2,VCA-DeiT-Tiny,"CIFAR-100, from scratch (seed 43)",5.8,62.32,87.45,61.79,61.14,50,1.82,4.35

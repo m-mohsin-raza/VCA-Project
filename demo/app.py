@@ -9,8 +9,10 @@ import argparse
 import json
 import os
 import random
+import socket
 import sys
 import time
+import webbrowser
 from pathlib import Path
 
 os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
@@ -94,7 +96,7 @@ def analyse(img):
     x = to_model_input(torch.from_numpy(rgb.copy()).permute(2, 0, 1)[None].to(DEVICE))
     base = rgb.astype(np.float32) / 255
     results = {}
-    table = ("| Model | Answer | Confidence | Second guess | Parameters | Accuracy on 3,640 test leaves |\n"
+    table = ("| Model | Answer | Confidence | Second guess | Parameters | Accuracy on 3,640 test photos |\n"
              "|---|---|---|---|---|---|")
     for name, model in MODELS.items():
         with torch.no_grad():
@@ -176,7 +178,9 @@ def accuracy_table():
     rows = [("CIFAR-100, trained from zero (average of 2 runs)", top1("baseline_scratch", "baseline_scratch_s2"),
              top1("vca_scratch", "vca_scratch_s2")),
             ("CIFAR-100, starting from ImageNet weights", top1("baseline_ft"), top1("vca_ft")),
-            ("PlantVillage leaves, starting from ImageNet weights", top1("pv_baseline_ft"), top1("pv_vca_ft"))]
+            ("PlantVillage, from ImageNet weights, split photo by photo", top1("pv_baseline_ft"), top1("pv_vca_ft")),
+            ("PlantVillage, from ImageNet weights, split leaf by leaf (stricter)", top1("pv_leaf_baseline_ft"),
+             top1("pv_leaf_vca_ft"))]
     lines = ["| Test accuracy | DeiT-Tiny | VCA-DeiT-Tiny | Difference |", "|---|---|---|---|"]
     lines += [f"| {n} | {a:.1f}% | {b:.1f}% | {b - a:+.1f} points |" for n, a, b in rows]
     return "\n".join(lines)
@@ -195,7 +199,7 @@ def tab_try():
             gr.Markdown(f"<small>No photo? {len(LEAF_NAMES)} test leaves are in `demo/test_leaves` inside the project "
                         "folder. Each file name is the correct answer.</small>")
         with gr.Column(scale=1):
-            gr.Markdown("**Or click an example** (test images the models never trained on)")
+            gr.Markdown("**Or click an example** (test photos, not used in training)")
             gallery = gr.Gallery([str(ROOT / "demo/examples" / e["file"]) for e in DATA["examples"]],
                                  show_label=False, columns=4, height="auto", allow_preview=False,
                                  object_fit="cover", buttons=[], interactive=False)
@@ -259,7 +263,9 @@ def tab_results():
                 + accuracy_table() +
                 "\n\n- **From zero, VCA is clearly better.**\n- **With ImageNet weights, DeiT-Tiny is better.** The "
                 "likely reason: those weights were learned with standard attention, and VCA's new parts start "
-                "from random values.")
+                "from random values.\n- **Why two PlantVillage rows?** The dataset has about 4 photos of each leaf. In the first "
+                "split, most test leaves also had photos in training, so the test was too easy. In the stricter split, "
+                "all photos of a leaf stay on one side.")
     for title, text, name in [
         ("Learning curves", "Accuracy after each epoch (one pass over the training images). Left: starting from "
          "ImageNet weights. Right: from zero (first of the 2 runs).", "curves.png"),
@@ -268,7 +274,7 @@ def tab_results():
          "version of standard attention (dashed) is still the fastest.", "benchmark_resolution.png"),
         ("How many summary tokens?", "49, the paper's default, works best.", "ablation_tokens.png"),
         ("Which diseases get mixed up?", "Rows are the true disease, columns the model's answer. VCA's main mistake: "
-         "gray leaf spot called Northern Leaf Blight.", "confusion_plantvillage.png"),
+         "gray leaf spot called Northern Leaf Blight. (Photo by photo split, the same models as in the demo.)", "confusion_plantvillage.png"),
     ]:
         gr.Markdown(f"## {title}\n{text}")
         gr.Image(str(fig / name), show_label=False, interactive=False, buttons=["fullscreen"],
@@ -295,11 +301,27 @@ def build():
     return page
 
 
+def already_running(port):
+    with socket.socket() as s:
+        s.settimeout(1)
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=7860)
     ap.add_argument("--open", action="store_true", help="open the page in the default browser")
     args = ap.parse_args()
+    if already_running(args.port):
+        print(f"The demo is already running at http://127.0.0.1:{args.port}\n"
+              "To restart it, close the other demo window first, then start it again.")
+        if args.open:
+            webbrowser.open(f"http://127.0.0.1:{args.port}")
+        sys.exit()
+    missing = [r for r in RUNS.values() if not (ROOT / "results/checkpoints" / r / "best.pt").exists()]
+    if missing:
+        sys.exit(f"Trained models not found: {', '.join(missing)}.\nCopy these folders into results/checkpoints "
+                 "from the laptop that trained them, or train them with scripts/train.py (see README.md).")
     print(f"Loading both models on {DEVICE} ...")
     load_models()
     theme = gr.themes.Default(primary_hue="blue", font=["Segoe UI", "sans-serif"], font_mono=["Consolas", "monospace"])

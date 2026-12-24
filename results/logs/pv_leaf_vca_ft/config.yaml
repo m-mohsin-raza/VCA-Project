@@ -1,0 +1,29 @@
+name: pv_leaf_vca_ft
+description: 'PlantVillage (Tomato/Potato/Corn, 17 classes): VCA-DeiT-Tiny fine-tuned,
+  split leaf by leaf'
+model:
+  type: vca
+  pretrained: true
+  vct_num: 49
+  drop_path: 0.1
+data:
+  dataset: plantvillage
+  img_size: 224
+  randaugment: true
+  crop_pad: 16
+  split_file: data/plantvillage_leaf_split.pt
+train:
+  epochs: 10
+  batch_size: 128
+  eval_batch_size: 256
+  lr: 0.00025
+  min_lr: 1.0e-06
+  weight_decay: 0.05
+  warmup_epochs: 1
+  label_smoothing: 0.1
+  mixup: 0.8
+  cutmix: 1.0
+  mix_prob: 0.5
+  grad_clip: 1.0
+  amp_dtype: bf16
+  seed: 42

@@ -1,0 +1,46 @@
+{
+  "all test photos": {
+    "photos": 3640,
+    "DeiT-Tiny": {
+      "errors": 18,
+      "accuracy": 99.51
+    },
+    "VCA-DeiT-Tiny": {
+      "errors": 43,
+      "accuracy": 98.82
+    }
+  },
+  "leaf also in training": {
+    "photos": 1959,
+    "DeiT-Tiny": {
+      "errors": 7,
+      "accuracy": 99.64
+    },
+    "VCA-DeiT-Tiny": {
+      "errors": 22,
+      "accuracy": 98.88
+    }
+  },
+  "leaf not in training": {
+    "photos": 52,
+    "DeiT-Tiny": {
+      "errors": 0,
+      "accuracy": 100.0
+    },
+    "VCA-DeiT-Tiny": {
+      "errors": 0,
+      "accuracy": 100.0
+    }
+  },
+  "leaf unknown": {
+    "photos": 1629,
+    "DeiT-Tiny": {
+      "errors": 11,
+      "accuracy": 99.32
+    },
+    "VCA-DeiT-Tiny": {
+      "errors": 21,
+      "accuracy": 98.71
+    }
+  }
+}

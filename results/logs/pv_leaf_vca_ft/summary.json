@@ -1,0 +1,21 @@
+{
+  "name": "pv_leaf_vca_ft",
+  "model": {
+    "type": "vca",
+    "pretrained": true,
+    "vct_num": 49,
+    "drop_path": 0.1
+  },
+  "params_M": 5.784,
+  "best_epoch": 9,
+  "best_val_top1": 98.37,
+  "test_top1": 97.89,
+  "test_top5": 99.97,
+  "test_macro_precision": 97.86,
+  "test_macro_recall": 97.79,
+  "test_macro_f1": 97.81,
+  "mean_epoch_min": 0.64,
+  "peak_train_mem_gb": 4.2,
+  "epochs": 10,
+  "smoke": false
+}
